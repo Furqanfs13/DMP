@@ -1,0 +1,312 @@
+I need a production-quality Python application that converts an ETL mapping CSV/Excel file into a fully rendered React Flow JSON.
+
+The output JSON should be directly consumable by React Flow without requiring any additional layouting in JavaScript.
+
+===========================================================
+PROJECT GOAL
+===========================================================
+
+The program should read a mapping file that describes ETL lineage between different environments and generate an interactive lineage graph.
+
+The graph should already contain correctly calculated node positions.
+
+React Flow should be able to render the JSON immediately.
+
+===========================================================
+INPUT
+===========================================================
+
+The input file may be
+
+- CSV
+- XLSX
+
+Each row represents one lineage mapping.
+
+Example columns
+
+Source Environment
+Source Schema
+Source Table
+Source Column
+
+Target Environment
+Target Schema
+Target Table
+Target Column
+
+Transformation
+Datatype
+Business Rule
+Notes
+
+Example
+
+Smallworld,electric,customers,CUSTOMER_NAME,Postgres,raw,customers,customer_name,TRIM(),VARCHAR,Remove spaces,...
+
+===========================================================
+OUTPUT
+===========================================================
+
+Generate a Python dictionary having the structure
+
+{
+    "nodes": [...],
+    "edges": [...]
+}
+
+===========================================================
+NODE CREATION
+===========================================================
+
+Every unique column must become exactly ONE node.
+
+Node IDs must be deterministic.
+
+Example
+
+Smallworld.electric.customers.CUSTOMER_NAME
+
+Each node must contain
+
+{
+    "id": "...",
+
+    "type": "default",
+
+    "position": {
+        "x": ...,
+        "y": ...
+    },
+
+    "data": {
+
+        "label": "...",
+
+        "environment": "...",
+
+        "schema": "...",
+
+        "table": "...",
+
+        "column": "...",
+
+        "datatype": "...",
+
+        "notes": "..."
+    }
+}
+
+===========================================================
+POSITION CALCULATION
+===========================================================
+
+DO NOT leave every node at (0,0).
+
+The application itself must calculate positions.
+
+The generated graph should look like a professional lineage diagram.
+
+Rules:
+
+• Source systems should appear on the far left.
+
+• Target systems should appear on the far right.
+
+• Data should flow from left to right.
+
+• Nodes belonging to the same environment should stay in the same vertical layer.
+
+Example
+
+Smallworld
+
+↓
+
+Postgres RAW
+
+↓
+
+Redshift L1
+
+↓
+
+Power BI
+
+should become
+
+x = 0
+
+↓
+
+x = 400
+
+↓
+
+x = 800
+
+↓
+
+x = 1200
+
+Nodes inside the same layer should be stacked vertically.
+
+Example
+
+customer_id
+
+customer_name
+
+dob
+
+address
+
+should become
+
+y = 0
+
+y = 120
+
+y = 240
+
+y = 360
+
+Spacing between nodes should be configurable.
+
+Avoid overlapping nodes whenever possible.
+
+If a node has multiple incoming or outgoing edges, place it so that edge crossings are minimized.
+
+===========================================================
+LAYOUT ENGINE
+===========================================================
+
+Use a graph layout algorithm instead of hardcoding coordinates.
+
+Use one of the following Python libraries
+
+- networkx
+- pygraphviz
+- graphviz
+
+or another suitable graph layout library.
+
+The program should compute x/y coordinates automatically.
+
+If Graphviz is used, use the "dot" hierarchical layout since ETL lineage is a Directed Acyclic Graph (DAG).
+
+Extract the computed coordinates and populate the React Flow position field.
+
+===========================================================
+EDGES
+===========================================================
+
+Each mapping row creates exactly one edge.
+
+Example
+
+Source Column
+
+↓
+
+Target Column
+
+Edge format
+
+{
+    "id": "...",
+
+    "source": "...",
+
+    "target": "...",
+
+    "type": "smoothstep",
+
+    "label": "TRIM()",
+
+    "animated": false,
+
+    "data": {
+
+        "transformation": "...",
+
+        "business_rule": "...",
+
+        "notes": "..."
+    }
+}
+
+===========================================================
+VALIDATION
+===========================================================
+
+Remove duplicate nodes.
+
+Keep all edges.
+
+Ignore blank rows.
+
+Handle missing optional columns.
+
+Raise useful exceptions.
+
+Support both CSV and XLSX.
+
+===========================================================
+FUNCTIONS
+===========================================================
+
+Implement
+
+read_mapping(path)
+
+create_nodes(df)
+
+create_edges(df)
+
+calculate_layout(nodes, edges)
+
+build_reactflow_json(df)
+
+save_json(data, path)
+
+main()
+
+===========================================================
+CODE QUALITY
+===========================================================
+
+Use
+
+- pandas
+- dataclasses
+- type hints
+- logging
+- docstrings
+- PEP8
+
+Keep functions small.
+
+Avoid duplicated logic.
+
+Write modular code.
+
+===========================================================
+BONUS FEATURES
+===========================================================
+
+Add configurable constants for
+
+NODE_WIDTH
+
+NODE_HEIGHT
+
+LAYER_SPACING
+
+NODE_SPACING
+
+LEFT_TO_RIGHT_DIRECTION
+
+Allow these values to be easily modified.
+
+The output JSON should be immediately usable by React Flow without requiring any JavaScript layout calculations.
